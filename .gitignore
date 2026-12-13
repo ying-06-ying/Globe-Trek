@@ -27,6 +27,8 @@ npm-debug.log*
 .cache/
 temp/
 tmp/
+__pycache__/
+*.pyc
 
 # Trellis 个人工作区（共享的 spec/ 与 tasks/ 纳入版本管理）
 .trellis/workspace/
