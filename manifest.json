@@ -1,0 +1,153 @@
+{
+    "name" : "点餐",
+    "appid" : "__UNI__0F22A84",
+    "description" : "点餐 App（uni-app + Vue3，由原生微信小程序改造）",
+    "versionName" : "1.0.0",
+    "versionCode" : "100",
+    "transformPx" : false,
+    "vueVersion" : "3",
+    "app-plus" : {
+        "usingComponents" : true,
+        "nvueStyleCompiler" : "uni-app",
+        "compilerVersion" : 3,
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "waiting" : true,
+            "autoclose" : true,
+            "delay" : 0
+        },
+        "safearea" : {
+            "background" : "#ffffff",
+            "bottom" : {
+                "offset" : "none"
+            }
+        },
+        "modules" : {},
+        "distribute" : {
+            "android" : {
+                "minSdkVersion" : 21,
+                "targetSdkVersion" : 30,
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.INTERNET\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CALL_PHONE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>"
+                ],
+                "icons" : {
+                    "ldpi" : "static/logo.png",
+                    "mdpi" : "static/logo.png",
+                    "hdpi" : "static/logo.png",
+                    "xhdpi" : "static/logo.png",
+                    "xxhdpi" : "static/logo.png",
+                    "xxxhdpi" : "static/logo.png"
+                }
+            },
+            "ios" : {
+                "dSYMs" : false,
+                "devices" : "universal",
+                "icons" : {
+                    "appstore" : "static/logo.png",
+                    "iphone" : {
+                        "app@2x" : "static/logo.png",
+                        "app@3x" : "static/logo.png",
+                        "notification@2x" : "static/logo.png",
+                        "notification@3x" : "static/logo.png",
+                        "settings@2x" : "static/logo.png",
+                        "settings@3x" : "static/logo.png",
+                        "spotlight@2x" : "static/logo.png",
+                        "spotlight@3x" : "static/logo.png"
+                    },
+                    "ipad" : {
+                        "app" : "static/logo.png",
+                        "app@2x" : "static/logo.png",
+                        "notification" : "static/logo.png",
+                        "notification@2x" : "static/logo.png",
+                        "settings" : "static/logo.png",
+                        "settings@2x" : "static/logo.png",
+                        "spotlight" : "static/logo.png",
+                        "spotlight@2x" : "static/logo.png"
+                    }
+                },
+                "splashscreen" : {
+                    "iphone" : {
+                        "default" : "static/logo.png",
+                        "portrait" : "static/logo.png",
+                        "landscape" : "static/logo.png"
+                    },
+                    "ipad" : {
+                        "default" : "static/logo.png",
+                        "portrait" : "static/logo.png",
+                        "landscape" : "static/logo.png"
+                    }
+                }
+            },
+            "sdkConfigs" : {},
+            "splashscreen" : {
+                "androidStyle" : "default",
+                "useOriginalMsgbox" : false
+            },
+            "orientation" : [ "portrait-primary" ]
+        }
+    },
+    "h5" : {
+        "title" : "点餐",
+        "template" : "index.html",
+        "router" : {
+            "mode" : "hash",
+            "base" : "./"
+        },
+        "async" : {
+            "loading" : "AsyncLoading",
+            "error" : "AsyncError",
+            "delay" : 200,
+            "timeout" : 60000
+        },
+        "devServer" : {
+            "https" : false,
+            "port" : 8080,
+            "disableHostCheck" : true
+        },
+        "optimization" : {
+            "treeShaking" : {
+                "enable" : true
+            }
+        },
+        "uniStatistics" : {
+            "enable" : false
+        }
+    },
+    "mp-weixin" : {
+        "appid" : "wx47cb98a38145d015",
+        "setting" : {
+            "urlCheck" : false,
+            "es6" : true,
+            "enhance" : true,
+            "postcss" : true,
+            "minified" : true
+        },
+        "usingComponents" : true,
+        "lazyCodeLoading" : "requiredComponents",
+        "permission" : {},
+        "requiredPrivateInfos" : [],
+        "uniStatistics" : {
+            "enable" : false
+        }
+    },
+    "mp-alipay" : {
+        "usingComponents" : true
+    },
+    "mp-baidu" : {
+        "usingComponents" : true
+    },
+    "mp-toutiao" : {
+        "usingComponents" : true
+    },
+    "uniStatistics" : {
+        "enable" : false
+    }
+}

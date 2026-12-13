@@ -1,0 +1,33 @@
+/**
+ * 全局 scss 变量（uni-app 约定文件，页面 <style lang="scss"> 中可直接引用）。
+ * 本项目页面样式以 rpx + 原生 CSS 为主，这里统一沉淀主题色，便于后续主题化。
+ */
+
+/* 品牌主色 */
+$color-primary: #ff6b35;
+$color-primary-light: #ff9636;
+$color-primary-dark: #ff8a50;
+$color-primary-bg: #fff1ea;
+
+/* 文本色 */
+$color-text: #333333;
+$color-text-title: #1f2329;
+$color-text-sub: #666666;
+$color-text-muted: #999999;
+$color-text-placeholder: #bbbbbb;
+
+/* 背景 / 边框 */
+$color-bg-page: #f6f6f6;
+$color-bg-card: #ffffff;
+$color-border: #f0f0f0;
+
+/* 功能色 */
+$color-danger: #f56c6c;
+$color-warning: #ffb02e;
+$color-success: #0aa858;
+
+/* 圆角 */
+$radius-sm: 8rpx;
+$radius-md: 16rpx;
+$radius-lg: 30rpx;
+$radius-pill: 44rpx;

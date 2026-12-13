@@ -1,0 +1,32 @@
+# 依赖
+node_modules/
+
+# 构建产物
+unpackage/
+dist/
+.hbuilderx/
+
+# IDE / 编辑器
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 本地环境变量与私密配置（本项目 .env.* 仅含公开接口地址，纳入版本管理；
+# 如后续加入密钥请改放到 .env.local）
+.env.local
+.env.*.local
+
+# HBuilderX 私有配置（各人机器不同）
+project.private.config.json
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.cache/
+temp/
+tmp/
+
+# Trellis 个人工作区（共享的 spec/ 与 tasks/ 纳入版本管理）
+.trellis/workspace/
