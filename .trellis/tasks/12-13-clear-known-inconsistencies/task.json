@@ -1,0 +1,30 @@
+{
+  "id": "clear-known-inconsistencies",
+  "name": "clear-known-inconsistencies",
+  "title": "清账已知不一致（13 项）",
+  "description": "统管 .trellis/spec/frontend/quality-guidelines.md 已知不一致 13 项的分批清账：3 个子任务（快赢/行为统一/结构清理）+ 跨子任务总验收，逐批实现后从清单销账",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "ying-06-ying",
+  "assignee": "ying-06-ying",
+  "createdAt": "2026-12-13",
+  "completedAt": null,
+  "branch": "clear-known-inconsistencies",
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-13-batch1-quickwins",
+    "12-13-batch2-behavior",
+    "12-13-batch3-structure"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

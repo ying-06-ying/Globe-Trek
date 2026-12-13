@@ -8,7 +8,7 @@
 
 - URL 拼接：`env.API_BASE_URL + env.API_PREFIX + options.url`（前缀 `/api/mini/v1`，见 `config/env.js`）。
 - 请求头固定三件套：`X-Identity: mini`（与后台管理端隔离）、`X-Access-Key`（`utils/security.js` 生成）、`Authorization: Bearer <token>`（无 token 时为空串）。
-- **信封契约**：后端返回 `{ code, message, data }`；`code === 0` resolve `data`，其余 reject 整个 body；`code === 401` 或 HTTP 401 统一清会话并 `reLaunch` 到 `/pages/login/login`（`redirectToLogin`，防并发重复跳转）。
+- **信封契约**：后端返回 `{ code, message, data }`；`code === 0` resolve `data`，其余 reject 整个 body；`code === 401` 或 HTTP 401 统一清会话并 `reLaunch` 到 `/pages/login/login?redirect=<站内路径>`（`redirectToLogin`，防并发重复跳转；redirect 仅带 `pages/` 开头站内路径，登录页 `safeRedirect` 校验后回跳）。
 - 页面拿到的 reject 形如 `{ code, message, data? }`，toast `err.message` 即可。
 
 ## api/ 域模块写法

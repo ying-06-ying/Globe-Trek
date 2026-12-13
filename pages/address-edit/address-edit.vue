@@ -82,8 +82,7 @@
 import { ref, reactive } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { addressApi, schoolApi } from '../../api/index.js'
-
-const SELECTED_KEY = 'co_addr_id'
+import { setSelectedAddressId } from '../../utils/storage.js'
 
 const id = ref(0)
 const from = ref('manage')
@@ -204,7 +203,7 @@ function onSave() {
   promise
     .then((res) => {
       const savedId = (res && res.id) || id.value
-      uni.setStorageSync(SELECTED_KEY, savedId)
+      setSelectedAddressId(savedId)
       uni.showToast({ title: '保存成功', icon: 'success' })
       // select 来源：一次回退列表 + 编辑器共两级，直接回到结算页
       const delta = from.value === 'select' ? 2 : 1

@@ -3,7 +3,7 @@
     <view class="detail-page" v-if="order">
       <!-- 状态头 -->
       <view class="status-card">
-        <view class="status-text">{{ orderStatusLabel(order.status) }}</view>
+        <view class="status-text">{{ orderStatus(order.status) }}</view>
         <view class="status-no">订单号：{{ order.order_no }}</view>
       </view>
 
@@ -81,10 +81,6 @@ onLoad((options) => {
   loadDetail()
 })
 
-function orderStatusLabel(value) {
-  return orderStatus(value)
-}
-
 function payTypeLabel(value) {
   return payType(value)
 }
@@ -118,8 +114,8 @@ function onCancel() {
       uni.showToast({ title: '已取消', icon: 'success' })
       loadDetail()
     })
-    .catch(() => {
-      uni.showToast({ title: '取消失败', icon: 'none' })
+    .catch((err) => {
+      uni.showToast({ title: (err && err.message) || '取消失败', icon: 'none' })
     })
 }
 

@@ -320,7 +320,7 @@ function sendNewCode() {
       startCountdown('newCountdown', CODE_INTERVAL_SECONDS)
     })
     .catch((err) => {
-      const msg = (err && (err.message || err.errMsg)) || '验证码发送失败'
+      const msg = (err && err.message) || '验证码发送失败'
       uni.showToast({ title: msg, icon: 'none' })
     })
     .finally(() => {
@@ -343,7 +343,7 @@ function sendOldCode() {
       startCountdown('oldCountdown', CODE_INTERVAL_SECONDS)
     })
     .catch((err) => {
-      const msg = (err && (err.message || err.errMsg)) || '验证码发送失败'
+      const msg = (err && err.message) || '验证码发送失败'
       uni.showToast({ title: msg, icon: 'none' })
     })
     .finally(() => {

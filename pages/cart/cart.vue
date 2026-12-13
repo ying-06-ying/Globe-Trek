@@ -10,6 +10,14 @@
       <view class="empty-btn primary" @tap="onLoginTap">去登录</view>
     </view>
 
+    <!-- 加载失败（主列表错误态，替代原 toast） -->
+    <view v-else-if="loadError" class="center-tip">
+      <image class="empty-icon" src="/static/images/icons/dish.png" mode="aspectFit" />
+      <view class="empty-text">购物车加载失败，请检查网络或服务是否可用</view>
+      <view v-if="loadErrorDetail" class="error-detail">{{ loadErrorDetail }}</view>
+      <view class="empty-btn primary" @tap="onRetry">重新加载</view>
+    </view>
+
     <!-- 空购物车 -->
     <view v-else-if="!items.length" class="center-tip">
       <image class="empty-icon" src="/static/images/icons/dish.png" mode="aspectFit" />
@@ -91,8 +99,21 @@ const allChecked = ref(false)
 const checkedAmount = ref('0.00')
 const checkedCount = ref(0)
 const submitting = ref(false)
+const loadError = ref(false)
+const loadErrorDetail = ref('')
+
+/** 把请求层的错误压成一行可读文本，便于在真机/浏览器上直接定位问题。 */
+function describeError(err) {
+  if (!err) return ''
+  const msg = err.message || ''
+  const url = err.url || ''
+  if (msg && url) return `${msg} · ${url}`
+  return msg || url
+}
 
 onShow(() => {
+  // 从结算页返回时兜底复位（正常路径由 navigateTo complete 已复位）
+  submitting.value = false
   bootstrap()
 })
 
@@ -104,6 +125,8 @@ function bootstrap() {
   } else {
     loading.value = false
     items.value = []
+    loadError.value = false
+    loadErrorDetail.value = ''
   }
 }
 
@@ -113,14 +136,25 @@ function loadCart() {
     .fetchCart()
     .then((res) => {
       items.value = (res && res.items) || []
+      loadError.value = false
+      loadErrorDetail.value = ''
       recalc()
     })
-    .catch(() => {
-      uni.showToast({ title: '购物车加载失败', icon: 'none' })
+    .catch((err) => {
+      // 主列表加载失败出错误态 + 重试（写操作失败仍走 onSyncError toast）
+      loadError.value = true
+      loadErrorDetail.value = describeError(err)
     })
     .finally(() => {
       loading.value = false
     })
+}
+
+/** 加载失败后手动重试。 */
+function onRetry() {
+  loadError.value = false
+  loadErrorDetail.value = ''
+  loadCart()
 }
 
 /** 由本地 items 重算勾选金额 / 数量 / 全选态。 */
@@ -227,7 +261,11 @@ function onRemove(index) {
   })
 }
 
-/** 结算勾选行 -> 确认订单页。 */
+/**
+ * 结算勾选行 -> 确认订单页。
+ * submitting 挡的是快速重复调用（同帧连点）：complete 在 navigateTo 发起后即回调，
+ * 防护窗口是同帧级而非跨帧强保证；跨帧兜底由 onShow 复位承担。
+ */
 function goCheckout() {
   if (submitting.value) return
   const checked = items.value.filter((it) => it.selected && it.valid)
@@ -235,7 +273,13 @@ function goCheckout() {
     uni.showToast({ title: '请先选择要结算的商品', icon: 'none' })
     return
   }
-  uni.navigateTo({ url: '/pages/checkout/checkout?mode=cart' })
+  submitting.value = true
+  uni.navigateTo({
+    url: '/pages/checkout/checkout?mode=cart',
+    complete: () => {
+      submitting.value = false
+    },
+  })
 }
 
 function onLoginTap() {
@@ -275,6 +319,16 @@ function goHome() {
   margin-top: 20rpx;
   color: #999;
   font-size: 26rpx;
+}
+
+.error-detail {
+  margin-top: 12rpx;
+  padding: 0 40rpx;
+  font-size: 22rpx;
+  color: #b2b2b2;
+  line-height: 1.6;
+  word-break: break-all;
+  text-align: center;
 }
 
 .empty-btn {

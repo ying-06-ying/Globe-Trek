@@ -7,7 +7,7 @@
 - 目录约定 `components/<name>/<name>.vue`，`pages.json` 的 `easycom.autoscan: true` 自动扫描——页面模板直接写标签，**不 import 不注册**：
 
 ```html
-<product-card v-for="item in products" :key="item.id" :product="item" @click="onProductTap" />
+<product-card v-for="item in products" :key="item.id" :product="item" @click="openProductDetail" />
 ```
 
 （`pages/product-list/product-list.vue`；宫格用法见 `pages/index/index.vue`）
@@ -35,7 +35,7 @@ emit('click', { product: props.product })
 ```
 
 - 模板里元素事件用 `@tap` 没问题；**组件自定义事件对外一律 `@click` / `emit('click')`**。
-- 载荷形状 `{ product }`；页面侧做跨端解包 `const payload = e && e.product ? e : (e && e.detail) || {}`（`pages/index/index.vue` 的 `onProductTap`——H5 与小程序 emit 载荷有差异，此解包是兼容成品）。
+- 载荷形状 `{ product }`；页面侧跨端解包统一走 `utils/event.js` 的 `unwrapEmitPayload(e)`（`e && e.product ? e : (e && e.detail) || {}`——H5 与小程序 emit 载荷有差异，此解包是兼容成品，跳商详直接用 `openProductDetail(e)`）。
 
 ## 职责边界
 

@@ -28,7 +28,7 @@
       >
         <view class="order-head">
           <text class="order-no">{{ item.order_no }}</text>
-          <text class="order-status">{{ orderStatusLabel(item.status) }}</text>
+          <text class="order-status">{{ orderStatus(item.status) }}</text>
         </view>
         <view class="order-body">
           <text v-if="item.item_count">共 {{ item.item_count }} 件</text>
@@ -53,9 +53,15 @@
       <view v-if="!hasMore" class="load-more">没有更多了</view>
     </view>
 
-    <!-- 空态 -->
+    <!-- 空态 / 错误态 -->
     <view v-else class="empty-tip">
       <view v-if="loading">加载中...</view>
+      <block v-else-if="loadError">
+        <image class="empty-icon" src="/static/images/tabbar/order.png" mode="aspectFit" />
+        <view>订单加载失败，请检查网络或服务是否可用</view>
+        <view v-if="loadErrorDetail" class="error-detail">{{ loadErrorDetail }}</view>
+        <view class="retry-btn" @tap="onRetry">重新加载</view>
+      </block>
       <block v-else>
         <image class="empty-icon" src="/static/images/tabbar/order.png" mode="aspectFit" />
         <view>暂无订单</view>
@@ -82,14 +88,26 @@ const STATUS_TABS = [
   { key: 'cancelled', label: '已取消' },
 ]
 
+const PAGE_SIZE = 10
+
 const tabs = ref(STATUS_TABS)
 const activeStatus = ref('')
 const orders = ref([])
 const page = ref(1)
-const pageSize = ref(10)
 const hasMore = ref(true)
 const loading = ref(false)
 const loggedIn = ref(false)
+const loadError = ref(false)
+const loadErrorDetail = ref('')
+
+/** 把请求层的错误压成一行可读文本，便于在真机/浏览器上直接定位问题。 */
+function describeError(err) {
+  if (!err) return ''
+  const msg = err.message || ''
+  const url = err.url || ''
+  if (msg && url) return `${msg} · ${url}`
+  return msg || url
+}
 
 onShow(() => {
   const isLogin = Boolean(storage.getToken())
@@ -109,34 +127,52 @@ onReachBottom(() => {
   }
 })
 
-function orderStatusLabel(value) {
-  return orderStatus(value)
-}
-
 function onStatusTap(status) {
   if (status === activeStatus.value) return
   activeStatus.value = status
   loadOrders(true)
 }
 
+/** 加载一页订单（reset 覆盖列表）。
+ *  守卫约定：未登录早退；追加被 loading 挡；reset 放行，用递增请求序号作废过期响应（状态 tab 连点竞态）。 */
+let loadSeq = 0
 function loadOrders(reset) {
-  if (!loggedIn.value || loading.value) return Promise.resolve()
+  if (!loggedIn.value) return Promise.resolve()
+  if (!reset && loading.value) return Promise.resolve()
+  const seq = ++loadSeq
   loading.value = true
   const currentPage = reset ? 1 : page.value
-  const params = { page: currentPage, page_size: pageSize.value, status: activeStatus.value }
+  const params = { page: currentPage, page_size: PAGE_SIZE, status: activeStatus.value }
   return orderApi
     .fetchOrders(params)
     .then((data) => {
+      if (seq !== loadSeq) return // 过期响应丢弃（状态 tab 连点竞态）
       const d = data || {}
       const list = d.items || []
       orders.value = reset ? list : orders.value.concat(list)
       page.value = currentPage + 1
-      hasMore.value = list.length >= pageSize.value
+      hasMore.value = list.length >= PAGE_SIZE
+      loadError.value = false
+      loadErrorDetail.value = ''
     })
-    .catch(() => {})
+    .catch((err) => {
+      if (seq !== loadSeq) return
+      // 分页失败保留当前列表；整页刷新失败时给出可重试提示
+      if (reset) {
+        loadError.value = true
+        loadErrorDetail.value = describeError(err)
+      }
+    })
     .finally(() => {
-      loading.value = false
+      if (seq === loadSeq) loading.value = false
     })
+}
+
+/** 加载失败后手动重试。 */
+function onRetry() {
+  loadError.value = false
+  loadErrorDetail.value = ''
+  loadOrders(true)
 }
 
 function onOrderTap(order) {
@@ -153,8 +189,8 @@ function onCancelOrder(order) {
   orderApi
     .cancelOrder(order.id, { reason: 'user cancelled' })
     .then(() => loadOrders(true))
-    .catch(() => {
-      uni.showToast({ title: '取消失败', icon: 'none' })
+    .catch((err) => {
+      uni.showToast({ title: (err && err.message) || '取消失败', icon: 'none' })
     })
 }
 
@@ -265,6 +301,25 @@ function onLoginTap() {
 
 .action-btn::after {
   border: none;
+}
+
+.error-detail {
+  margin-top: 12rpx;
+  padding: 0 40rpx;
+  font-size: 22rpx;
+  color: #b2b2b2;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.retry-btn {
+  margin: 24rpx auto 0;
+  width: 240rpx;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 26rpx;
+  border-radius: 34rpx;
+  padding: 12rpx 0;
 }
 
 .load-more {

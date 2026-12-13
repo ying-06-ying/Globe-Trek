@@ -41,8 +41,9 @@ import { homeApi, productApi, cartApi } from '../../api/index.js'
 | 文件 | 职责 | 典型导入 |
 |------|------|---------|
 | `request.js` | 唯一请求出口：拼 URL、注入身份头、解信封、401 跳登录 | `import { request } from '../../utils/request.js'`（仅 api/ 使用） |
-| `storage.js` | 会话存取（token / user） | `import storage from '../../utils/storage.js'` |
+| `storage.js` | 会话存取（token / user）+ 跨页回传（结算选中地址） | `import storage from '../../utils/storage.js'` |
 | `assets.js` | 相对资源路径补全、`normalizeProduct` | api/ 内部使用 |
+| `event.js` | 组件 emit 载荷跨端解包、常用跳转（`unwrapEmitPayload` / `openProductDetail`） | 页面按名导入 |
 | `format.js` | `money` / `maskPhone` / `toQuery` | 页面按名导入 |
 | `labels.js` | 订单状态 / 支付方式中文映射 | 页面按名导入 |
 | `security.js` | 动态密钥/签名/加解密**占位骨架** | 仅 `request.js` 使用 |

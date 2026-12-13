@@ -72,6 +72,7 @@ import { ref } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { authApi } from '../../api/index.js'
 import storage from '../../utils/storage.js'
+import { safeRedirect } from '../../utils/redirect.js'
 
 const CODE_INTERVAL_SECONDS = 60
 
@@ -125,7 +126,7 @@ function onSendSms() {
       startCountdown(CODE_INTERVAL_SECONDS)
     })
     .catch((err) => {
-      const msg = (err && (err.message || err.errMsg)) || '验证码发送失败'
+      const msg = (err && err.message) || '验证码发送失败'
       uni.showToast({ title: msg, icon: 'none' })
     })
     .finally(() => {
@@ -158,13 +159,15 @@ function onLogin() {
       backAfterLogin(d.is_new_user)
     })
     .catch((err) => {
-      const msg = (err && (err.message || err.errMsg)) || '登录失败'
+      const msg = (err && err.message) || '登录失败'
       uni.showToast({ title: msg, icon: 'none' })
     })
     .finally(() => {
       loading.value = false
     })
 }
+
+/** 仅接受站内 pages 路径，其余一律忽略（防开放跳转）。实现见 utils/redirect.js（单测覆盖）。 */
 
 function startCountdown(total) {
   clearTimer()
@@ -190,11 +193,16 @@ function clearTimer() {
 function backAfterLogin(isNew) {
   uni.showToast({ title: isNew ? '注册成功' : '登录成功', icon: 'success' })
   setTimeout(() => {
-    if (redirect.value) {
-      const url = decodeURIComponent(redirect.value)
+    const url = safeRedirect(redirect.value)
+    if (url) {
       uni.redirectTo({
         url,
-        fail: () => uni.switchTab({ url: '/pages/index/index' }),
+        // redirectTo 不支持 tabBar 页（如订单/我的），失败时按原页 switchTab，再兜底首页
+        fail: () =>
+          uni.switchTab({
+            url,
+            fail: () => uni.switchTab({ url: '/pages/index/index' }),
+          }),
       })
     } else {
       uni.switchTab({ url: '/pages/index/index' })
