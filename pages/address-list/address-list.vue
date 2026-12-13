@@ -81,8 +81,8 @@ function loadAddresses() {
     .then((res) => {
       addresses.value = (res && res.items) || []
     })
-    .catch(() => {
-      uni.showToast({ title: '地址加载失败', icon: 'none' })
+    .catch((err) => {
+      uni.showToast({ title: (err && err.message) || '地址加载失败', icon: 'none' })
     })
     .finally(() => {
       loading.value = false

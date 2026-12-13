@@ -40,6 +40,12 @@
 
     <view v-if="!products.length" class="empty-tip">
       <view v-if="loading">加载中...</view>
+      <block v-else-if="loadError">
+        <image class="empty-icon" src="/static/images/icons/dish.png" mode="aspectFit" />
+        <view>商品加载失败，请检查网络或服务是否可用</view>
+        <view v-if="loadErrorDetail" class="error-detail">{{ loadErrorDetail }}</view>
+        <view class="retry-btn" @tap="onRetry">重新加载</view>
+      </block>
       <block v-else>
         <image class="empty-icon" src="/static/images/icons/dish.png" mode="aspectFit" />
         <view>暂无商品</view>
@@ -58,15 +64,27 @@ import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { productApi } from '../../api/index.js'
 import { openProductDetail } from '../../utils/event.js'
 
+const PAGE_SIZE = 10
+
 const keyword = ref('')
 const categories = ref([])
 const activeCategory = ref(0)
 const products = ref([])
 const page = ref(1)
-const pageSize = ref(10)
 const total = ref(0)
 const hasMore = ref(true)
 const loading = ref(false)
+const loadError = ref(false)
+const loadErrorDetail = ref('')
+
+/** 把请求层的错误压成一行可读文本，便于在真机/浏览器上直接定位问题。 */
+function describeError(err) {
+  if (!err) return ''
+  const msg = err.message || ''
+  const url = err.url || ''
+  if (msg && url) return `${msg} · ${url}`
+  return msg || url
+}
 
 onLoad((options) => {
   const opts = options || {}
@@ -110,14 +128,17 @@ function loadCategories() {
     .catch(() => {})
 }
 
-/** 加载一页商品（reset 覆盖列表）。 */
+/** 加载一页商品（reset 覆盖列表）。
+ *  守卫约定：追加被 loading 挡；reset 放行，用递增请求序号作废过期响应（筛选连点竞态）。 */
+let loadSeq = 0
 function loadProducts(reset) {
-  if (loading.value) return Promise.resolve()
+  if (!reset && loading.value) return Promise.resolve()
+  const seq = ++loadSeq
   loading.value = true
   const currentPage = reset ? 1 : page.value
   const params = {
     page: currentPage,
-    page_size: pageSize.value,
+    page_size: PAGE_SIZE,
     keyword: keyword.value,
   }
   if (activeCategory.value) {
@@ -126,17 +147,34 @@ function loadProducts(reset) {
   return productApi
     .fetchProducts(params)
     .then((data) => {
+      if (seq !== loadSeq) return // 过期响应丢弃（筛选连点竞态）
       const d = data || {}
       const list = d.items || []
       products.value = reset ? list : products.value.concat(list)
       total.value = d.total || 0
       page.value = currentPage + 1
-      hasMore.value = list.length >= pageSize.value
+      hasMore.value = list.length >= PAGE_SIZE
+      loadError.value = false
+      loadErrorDetail.value = ''
     })
-    .catch(() => {})
+    .catch((err) => {
+      if (seq !== loadSeq) return
+      // 分页失败保留当前列表；整页刷新失败时给出可重试提示
+      if (reset) {
+        loadError.value = true
+        loadErrorDetail.value = describeError(err)
+      }
+    })
     .finally(() => {
-      loading.value = false
+      if (seq === loadSeq) loading.value = false
     })
+}
+
+/** 加载失败后手动重试。 */
+function onRetry() {
+  loadError.value = false
+  loadErrorDetail.value = ''
+  loadProducts(true)
 }
 </script>
 
@@ -182,6 +220,25 @@ function loadProducts(reset) {
 .chip.active {
   background: #ff6b35;
   color: #fff;
+}
+
+.error-detail {
+  margin-top: 12rpx;
+  padding: 0 40rpx;
+  font-size: 22rpx;
+  color: #b2b2b2;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.retry-btn {
+  margin: 24rpx auto 0;
+  width: 240rpx;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 26rpx;
+  border-radius: 34rpx;
+  padding: 12rpx 0;
 }
 
 .load-more {

@@ -114,8 +114,8 @@ function onCancel() {
       uni.showToast({ title: '已取消', icon: 'success' })
       loadDetail()
     })
-    .catch(() => {
-      uni.showToast({ title: '取消失败', icon: 'none' })
+    .catch((err) => {
+      uni.showToast({ title: (err && err.message) || '取消失败', icon: 'none' })
     })
 }
 

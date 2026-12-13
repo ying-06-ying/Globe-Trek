@@ -125,7 +125,7 @@ function onSendSms() {
       startCountdown(CODE_INTERVAL_SECONDS)
     })
     .catch((err) => {
-      const msg = (err && (err.message || err.errMsg)) || '验证码发送失败'
+      const msg = (err && err.message) || '验证码发送失败'
       uni.showToast({ title: msg, icon: 'none' })
     })
     .finally(() => {
@@ -158,12 +158,23 @@ function onLogin() {
       backAfterLogin(d.is_new_user)
     })
     .catch((err) => {
-      const msg = (err && (err.message || err.errMsg)) || '登录失败'
+      const msg = (err && err.message) || '登录失败'
       uni.showToast({ title: msg, icon: 'none' })
     })
     .finally(() => {
       loading.value = false
     })
+}
+
+/** 仅接受站内 pages 路径，其余一律忽略（防开放跳转）。 */
+function safeRedirect(value) {
+  let url = value || ''
+  try {
+    url = decodeURIComponent(url)
+  } catch (e) {
+    return ''
+  }
+  return /^\/pages\/[A-Za-z0-9_\-/]+$/.test(url) ? url : ''
 }
 
 function startCountdown(total) {
@@ -190,11 +201,16 @@ function clearTimer() {
 function backAfterLogin(isNew) {
   uni.showToast({ title: isNew ? '注册成功' : '登录成功', icon: 'success' })
   setTimeout(() => {
-    if (redirect.value) {
-      const url = decodeURIComponent(redirect.value)
+    const url = safeRedirect(redirect.value)
+    if (url) {
       uni.redirectTo({
         url,
-        fail: () => uni.switchTab({ url: '/pages/index/index' }),
+        // redirectTo 不支持 tabBar 页（如订单/我的），失败时按原页 switchTab，再兜底首页
+        fail: () =>
+          uni.switchTab({
+            url,
+            fail: () => uni.switchTab({ url: '/pages/index/index' }),
+          }),
       })
     } else {
       uni.switchTab({ url: '/pages/index/index' })

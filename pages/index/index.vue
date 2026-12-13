@@ -129,7 +129,7 @@ const loadErrorDetail = ref('')
 /** 把请求层的错误压成一行可读文本，便于在真机/浏览器上直接定位问题。 */
 function describeError(err) {
   if (!err) return ''
-  const msg = err.message || err.errMsg || ''
+  const msg = err.message || ''
   const url = err.url || ''
   if (msg && url) return `${msg} · ${url}`
   return msg || url
@@ -207,9 +207,12 @@ function loadCategories() {
     .catch(() => {})
 }
 
-/** 商品流：reset=true 重置列表，否则追加下一页。 */
+/** 商品流：reset=true 重置列表，否则追加下一页。
+ *  守卫约定：追加被 loading 挡；reset 放行，用递增请求序号作废过期响应（筛选连点竞态）。 */
+let loadSeq = 0
 function loadProducts(reset) {
   if (!reset && loading.value) return Promise.resolve()
+  const seq = ++loadSeq
   const currentPage = reset ? 1 : page.value
   loading.value = true
 
@@ -221,6 +224,7 @@ function loadProducts(reset) {
   return productApi
     .fetchProducts(params)
     .then((data) => {
+      if (seq !== loadSeq) return // 过期响应丢弃（筛选连点竞态）
       const d = data || {}
       const list = d.items || []
       products.value = reset ? list : products.value.concat(list)
@@ -231,6 +235,7 @@ function loadProducts(reset) {
       loadErrorDetail.value = ''
     })
     .catch((err) => {
+      if (seq !== loadSeq) return
       // 分页失败保留当前列表；整页刷新失败时给出可重试提示
       if (reset) {
         loadError.value = true
@@ -238,7 +243,7 @@ function loadProducts(reset) {
       }
     })
     .finally(() => {
-      loading.value = false
+      if (seq === loadSeq) loading.value = false
     })
 }
 

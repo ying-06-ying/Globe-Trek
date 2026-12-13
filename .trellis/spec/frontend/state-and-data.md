@@ -20,7 +20,7 @@
 ## 页面本地状态写法
 
 - `ref` 为主（约 15 个页面的现状）；仅复杂表单对象才用 `reactive`（如地址编辑）；派生值用 `computed`。
-- 列表 + 分页是重复出现的形态：`list`、`page`、`hasMore` / `loading` 一组变量 + `loadXxx()` 函数，见 `pages/index/index.vue`、`pages/order-list/order-list.vue`。
+- 列表 + 分页是重复出现的形态：`list`、`page`、`hasMore` / `loading` / `loadError` 一组变量 + 模块级 `PAGE_SIZE` 常量 + `loadXxx()` 函数（reset 守卫与错误态写法见 `page-guidelines.md`），见 `pages/index/index.vue`、`pages/order-list/order-list.vue`。
 - 不引入新的状态管理库。跨页面共享需求优先下沉到服务端或 `utils/storage.js`（仅会话类），而不是新建全局 store。
 
 ## 会话数据

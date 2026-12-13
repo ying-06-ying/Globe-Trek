@@ -31,15 +31,21 @@ function currentRoute() {
   }
 }
 
-/** 丢弃过期会话并跳转登录页。 */
+/** 丢弃过期会话并跳转登录页（携带站内回跳路径，登录成功后回原页）。 */
 function redirectToLogin() {
   storage.clearSession()
   if (reLaunching) return
   const route = currentRoute()
   if (route === 'pages/login/login') return
   reLaunching = true
+  let url = LOGIN_PAGE
+  if (route && route.indexOf('pages/') === 0) {
+    // 只带站内路径；strip 掉 query（currentRoute 如含查询串）
+    const path = '/' + route.split('?')[0]
+    url += '?redirect=' + encodeURIComponent(path)
+  }
   uni.reLaunch({
-    url: LOGIN_PAGE,
+    url,
     complete: () => {
       reLaunching = false
     },
