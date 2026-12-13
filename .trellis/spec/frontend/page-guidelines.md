@@ -50,7 +50,7 @@ import storage from '../../utils/storage.js'
 
 - **主通道是 url query**：`navigateTo({ url: '/pages/product-detail/product-detail?id=' + product.id })`。含 `order_no`、`url` 等易混字符必须 `encodeURIComponent`（`pages/checkout/checkout.vue`、`pages/pay/pay.vue`）。
 - 页面行为分支用 `mode` 参数：`address-list?mode=manage|select`（生产方 `pages/user/user.vue`、`pages/checkout/checkout.vue`）。
-- **storage 做跨页回传**：地址选择流 `address-list`（select 模式）`uni.setStorageSync(SELECTED_KEY, item.id)` → `navigateBack`，结算页读取。key `co_addr_id` 目前在 3 个文件各自声明（已知债，见 `quality-guidelines.md`）。
+- **storage 做跨页回传**：地址选择流 `address-list`（select 模式）`setSelectedAddressId(item.id)` → `navigateBack`，结算页 `getSelectedAddressId()` 读取（入口在 `utils/storage.js`，键 `co_addr_id`）。
 - `eventChannel` 项目内未使用；不要引入。
 - tabBar 页跳转必须 `uni.switchTab`（`pages/user/user.vue` 有注释说明），其余 `navigateTo` / `navigateBack`。
 
@@ -70,7 +70,7 @@ xxxApi.submit(...).finally(() => { submitting.value = false })
 
 - 元素事件用 `@tap`；**自定义组件对外事件用 `@click`**（`product-card` 等 emit('click')，原因见 `component-guidelines.md`）。
 - input 取值统一 `(e.detail && e.detail.value) || ''`（`pages/address-edit/address-edit.vue`）。
-- 组件 emit 载荷跨端解包：`const payload = e && e.product ? e : (e && e.detail) || {}`（`pages/index/index.vue` 的 `onProductTap`）。
+- 组件 emit 载荷跨端解包：用 `utils/event.js` 的 `unwrapEmitPayload(e)`（`e && e.product ? e : (e && e.detail) || {}`），跳商详直接用 `openProductDetail(e)`。
 
 ## 反模式
 
