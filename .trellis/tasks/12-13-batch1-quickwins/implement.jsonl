@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "验证命令、高发坑与本批销账的 4 项依据（#6 #8 #9 #12）"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "utils/ 文件职责与重复逻辑下沉约定（storage.js 扩展、event.js 新建）"}
+{"file": ".trellis/spec/frontend/state-and-data.md", "reason": "storage 读写约定，SELECTED_KEY 下沉风格对齐 getToken/setToken"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "product-card emit('click') 契约与跨端解包模式实现收拢点"}
+{"file": ".trellis/spec/frontend/page-guidelines.md", "reason": "页面事件解包契约（实现后需同步该文档引用）"}
