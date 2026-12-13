@@ -21,8 +21,8 @@ the rest conversationally.
 
 ## Status (update the checkboxes as you complete each item)
 
-- [ ] Fill frontend guidelines
-- [ ] Add code examples
+- [x] Fill frontend guidelines（8 个文件全部落地，模板中 hook/type-safety/state-management 已按本项目现实替换为 page-guidelines / cross-platform / state-and-data，新增 api-layer）
+- [x] Add code examples（全部示例取自真实文件：request.js 信封、cart.js normalize、index.vue 分页、product-card 的 emit('click') 契约等）
 
 ---
 
