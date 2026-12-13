@@ -135,7 +135,8 @@ function loadAddresses() {
       let target = null
       const remembered = getSelectedAddressId()
       if (remembered) {
-        target = list.find((a) => a.id === remembered) || null
+        // 两侧 String 归一：兼容历史上以 number 存入的 remembered 与后端 number id
+        target = list.find((a) => String(a.id) === String(remembered)) || null
       }
       if (!target) target = list.find((a) => a.is_default) || null
       if (!target) target = list[0] || null

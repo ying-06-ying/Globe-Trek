@@ -34,7 +34,8 @@ export function getSelectedAddressId() {
 }
 
 export function setSelectedAddressId(id) {
-  uni.setStorageSync(ADDRESS_SELECTED_KEY, id)
+  // 统一落字符串：后端 id 可能是 number，页面里 find 的严格相等会因 number/string 混用静默失配
+  uni.setStorageSync(ADDRESS_SELECTED_KEY, id == null ? '' : String(id))
 }
 
 export default {
