@@ -51,6 +51,13 @@ These guides help you **ask the right questions before coding**.
 
 → Read [Code Reuse Thinking Guide](./code-reuse-thinking-guide.md)
 
+### When Planning a Feature Update
+
+- [ ] Does this change behavior (UI, API, error handling, pagination, auth)?
+- [ ] Do you know where the test cases will live and what they will assert?
+
+→ Feature updates must deposit tests (frontend **and** backend) and stay green **before deploy**. See `frontend/quality-guidelines.md` § 测试规范.
+
 ### When Verifying AI Cross-Review Results
 
 - [ ] Reviewer claims "user input can be malicious" → Check the actual data source (internal manifest? user config? external API?)

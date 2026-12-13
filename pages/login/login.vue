@@ -72,6 +72,7 @@ import { ref } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { authApi } from '../../api/index.js'
 import storage from '../../utils/storage.js'
+import { safeRedirect } from '../../utils/redirect.js'
 
 const CODE_INTERVAL_SECONDS = 60
 
@@ -166,16 +167,7 @@ function onLogin() {
     })
 }
 
-/** 仅接受站内 pages 路径，其余一律忽略（防开放跳转）。 */
-function safeRedirect(value) {
-  let url = value || ''
-  try {
-    url = decodeURIComponent(url)
-  } catch (e) {
-    return ''
-  }
-  return /^\/pages\/[A-Za-z0-9_\-/]+$/.test(url) ? url : ''
-}
+/** 仅接受站内 pages 路径，其余一律忽略（防开放跳转）。实现见 utils/redirect.js（单测覆盖）。 */
 
 function startCountdown(total) {
   clearTimer()
