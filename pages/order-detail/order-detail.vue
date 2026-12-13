@@ -3,7 +3,7 @@
     <view class="detail-page" v-if="order">
       <!-- 状态头 -->
       <view class="status-card">
-        <view class="status-text">{{ orderStatusLabel(order.status) }}</view>
+        <view class="status-text">{{ orderStatus(order.status) }}</view>
         <view class="status-no">订单号：{{ order.order_no }}</view>
       </view>
 
@@ -80,10 +80,6 @@ onLoad((options) => {
   orderId.value = Number((options && options.id) || 0)
   loadDetail()
 })
-
-function orderStatusLabel(value) {
-  return orderStatus(value)
-}
 
 function payTypeLabel(value) {
   return payType(value)

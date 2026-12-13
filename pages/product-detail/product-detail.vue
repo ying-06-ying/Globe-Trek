@@ -94,7 +94,6 @@ function onAddCart() {
   cartApi
     .addItem(productId.value, quantity.value)
     .then((res) => {
-      uni.showToast({ title: '已加入购物车', icon: 'success' })
       uni.showModal({
         title: '加入成功',
         content: `购物车已有 ${(res && res.total_quantity) || 0} 件商品，要去结算吗？`,

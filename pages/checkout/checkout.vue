@@ -90,8 +90,7 @@ import { ref, computed } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { addressApi, cartApi, productApi, orderApi } from '../../api/index.js'
 import { money } from '../../utils/format.js'
-
-const SELECTED_KEY = 'co_addr_id'
+import { getSelectedAddressId, setSelectedAddressId } from '../../utils/storage.js'
 
 const mode = ref('cart')
 const productId = ref(0)
@@ -134,13 +133,13 @@ function loadAddresses() {
     .then((res) => {
       const list = (res && res.items) || []
       let target = null
-      const remembered = uni.getStorageSync(SELECTED_KEY)
+      const remembered = getSelectedAddressId()
       if (remembered) {
         target = list.find((a) => a.id === remembered) || null
       }
       if (!target) target = list.find((a) => a.is_default) || null
       if (!target) target = list[0] || null
-      if (target) uni.setStorageSync(SELECTED_KEY, target.id)
+      if (target) setSelectedAddressId(target.id)
       current.value = target
     })
     .catch(() => {

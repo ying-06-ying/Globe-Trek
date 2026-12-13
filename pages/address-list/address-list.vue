@@ -60,8 +60,7 @@
 import { ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { addressApi } from '../../api/index.js'
-
-const SELECTED_KEY = 'co_addr_id'
+import { setSelectedAddressId } from '../../utils/storage.js'
 
 const mode = ref('manage')
 const loading = ref(true)
@@ -99,7 +98,7 @@ function onItemTap(index) {
   const item = itemAt(index)
   if (!item) return
   if (mode.value === 'select') {
-    uni.setStorageSync(SELECTED_KEY, item.id)
+    setSelectedAddressId(item.id)
     uni.navigateBack()
     return
   }

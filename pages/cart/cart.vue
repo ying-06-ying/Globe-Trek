@@ -227,7 +227,7 @@ function onRemove(index) {
   })
 }
 
-/** 结算勾选行 -> 确认订单页。 */
+/** 结算勾选行 -> 确认订单页（防连点重复 push 结算页）。 */
 function goCheckout() {
   if (submitting.value) return
   const checked = items.value.filter((it) => it.selected && it.valid)
@@ -235,7 +235,13 @@ function goCheckout() {
     uni.showToast({ title: '请先选择要结算的商品', icon: 'none' })
     return
   }
-  uni.navigateTo({ url: '/pages/checkout/checkout?mode=cart' })
+  submitting.value = true
+  uni.navigateTo({
+    url: '/pages/checkout/checkout?mode=cart',
+    complete: () => {
+      submitting.value = false
+    },
+  })
 }
 
 function onLoginTap() {

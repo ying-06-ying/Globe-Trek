@@ -5,6 +5,7 @@
  */
 const TOKEN_KEY = 'mini_token'
 const USER_KEY = 'mini_user'
+const ADDRESS_SELECTED_KEY = 'co_addr_id'
 
 export function getToken() {
   return uni.getStorageSync(TOKEN_KEY) || ''
@@ -27,10 +28,21 @@ export function clearSession() {
   uni.removeStorageSync(USER_KEY)
 }
 
+/** 结算页记住的收货地址 id（address-list select / address-edit 写入，checkout 读取）。 */
+export function getSelectedAddressId() {
+  return uni.getStorageSync(ADDRESS_SELECTED_KEY) || ''
+}
+
+export function setSelectedAddressId(id) {
+  uni.setStorageSync(ADDRESS_SELECTED_KEY, id)
+}
+
 export default {
   getToken,
   setToken,
   getUser,
   setUser,
   clearSession,
+  getSelectedAddressId,
+  setSelectedAddressId,
 }

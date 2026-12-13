@@ -47,7 +47,7 @@
             v-for="item in recommendProducts"
             :key="item.id"
           >
-            <product-grid-card :product="item" @click="onProductTap" />
+            <product-grid-card :product="item" @click="openProductDetail" />
           </view>
         </view>
       </scroll-view>
@@ -77,7 +77,7 @@
 
     <view class="product-grid">
       <view class="grid-cell" v-for="item in products" :key="item.id">
-        <product-grid-card :product="item" @click="onProductTap" />
+        <product-grid-card :product="item" @click="openProductDetail" />
       </view>
     </view>
 
@@ -108,6 +108,7 @@ import { ref } from 'vue'
 import { onLoad, onShow, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { homeApi, productApi, cartApi } from '../../api/index.js'
 import storage from '../../utils/storage.js'
+import { openProductDetail } from '../../utils/event.js'
 
 const PAGE_SIZE = 10
 
@@ -278,16 +279,6 @@ function onBannerTap(index) {
       data: value,
       success: () => uni.showToast({ title: '链接已复制', icon: 'none' }),
     })
-  }
-}
-
-/** 推荐位与宫格统一下发，参数来自组件 emit。 */
-function onProductTap(e) {
-  // H5 下 emit 的载荷就是对象本身；小程序端 triggerEvent 会再包一层 detail
-  const payload = e && e.product ? e : (e && e.detail) || {}
-  const product = payload.product
-  if (product && product.id) {
-    uni.navigateTo({ url: `/pages/product-detail/product-detail?id=${product.id}` })
   }
 }
 </script>

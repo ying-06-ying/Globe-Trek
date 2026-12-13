@@ -34,7 +34,7 @@
         v-for="item in products"
         :key="item.id"
         :product="item"
-        @click="onProductTap"
+        @click="openProductDetail"
       />
     </view>
 
@@ -56,6 +56,7 @@
 import { ref } from 'vue'
 import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { productApi } from '../../api/index.js'
+import { openProductDetail } from '../../utils/event.js'
 
 const keyword = ref('')
 const categories = ref([])
@@ -136,15 +137,6 @@ function loadProducts(reset) {
     .finally(() => {
       loading.value = false
     })
-}
-
-function onProductTap(e) {
-  // H5 下 emit 的载荷就是对象本身；小程序端 triggerEvent 会再包一层 detail
-  const payload = e && e.product ? e : (e && e.detail) || {}
-  const product = payload.product
-  if (product && product.id) {
-    uni.navigateTo({ url: `/pages/product-detail/product-detail?id=${product.id}` })
-  }
 }
 </script>
 

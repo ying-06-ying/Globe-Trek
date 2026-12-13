@@ -28,7 +28,7 @@
       >
         <view class="order-head">
           <text class="order-no">{{ item.order_no }}</text>
-          <text class="order-status">{{ orderStatusLabel(item.status) }}</text>
+          <text class="order-status">{{ orderStatus(item.status) }}</text>
         </view>
         <view class="order-body">
           <text v-if="item.item_count">共 {{ item.item_count }} 件</text>
@@ -108,10 +108,6 @@ onReachBottom(() => {
     loadOrders(false)
   }
 })
-
-function orderStatusLabel(value) {
-  return orderStatus(value)
-}
 
 function onStatusTap(status) {
   if (status === activeStatus.value) return
